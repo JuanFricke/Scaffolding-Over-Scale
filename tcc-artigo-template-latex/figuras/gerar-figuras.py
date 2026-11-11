@@ -127,10 +127,10 @@ def fig_mosaico(rows):
     for r in rows:
         if r["model"] in FULL:
             ok[(r["model"], task_short(r["task"]), r["level"])] = r["hidden_ok"] == "True"
-    fig, axes = plt.subplots(1, len(FULL), figsize=(6.3, 4.2), sharey=True,
-                             gridspec_kw={"wspace": 0.12})
+    fig, axes = plt.subplots(1, len(FULL), figsize=(7.65, 3.0), sharey=True,
+                             gridspec_kw={"wspace": 0.10})
     for ax, m in zip(axes, FULL):
-        ax.set_title(LABEL[m], pad=6)
+        ax.set_title(LABEL[m], pad=3, fontsize=8.5)
         ax.grid(False)
         for i, t in enumerate(TASKS):
             for j, lv in enumerate(LEVELS):
@@ -138,18 +138,18 @@ def fig_mosaico(rows):
                 color = GOOD if v else CRITICAL
                 ax.add_patch(plt.Rectangle((j + 0.06, i + 0.06), 0.88, 0.88, color=color, lw=0))
                 ax.text(j + 0.5, i + 0.5, "✓" if v else "✗", ha="center", va="center",
-                        color="white", fontsize=7.5, fontfamily="DejaVu Sans")
+                        color="white", fontsize=6.5, fontfamily="DejaVu Sans")
         ax.set_xlim(0, 4); ax.set_ylim(len(TASKS), 0)
-        ax.set_xticks([k + 0.5 for k in range(4)]); ax.set_xticklabels(LEVELS, rotation=60, ha="right")
-        ax.set_yticks([k + 0.5 for k in range(len(TASKS))]); ax.set_yticklabels(TASKS)
-        ax.tick_params(length=0)
+        ax.set_xticks([k + 0.5 for k in range(4)]); ax.set_xticklabels(LEVELS, fontsize=6.5)
+        ax.set_yticks([k + 0.5 for k in range(len(TASKS))]); ax.set_yticklabels(TASKS, fontsize=7.5)
+        ax.tick_params(length=0, pad=2)
         despine(ax, keep=())
     counts = collections.Counter(v for v in ok.values())
     print("F4 células:", dict(counts), "total", sum(counts.values()))
     fig.legend(handles=[Patch(color=GOOD, label="✓ todos os testes ocultos passam"),
                         Patch(color=CRITICAL, label="✗ ao menos um teste oculto falha")],
-               loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.04),
-               prop={"family": "DejaVu Sans", "size": 8})
+               loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.045),
+               prop={"family": "DejaVu Sans", "size": 7.5}, handlelength=1.2)
     save(fig, "fig-mosaico-pass1.pdf")
 
 
@@ -163,15 +163,15 @@ def fig_qualidade_modelo(data):
         if v is not None: nota[(m, lv)].append(v)
         t = static.get(rid, {}).get("test_cases_added")
         if t is not None: testes[(m, lv)].append(t)
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.3, 3.0), gridspec_kw={"wspace": 0.35})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.6, 2.0), gridspec_kw={"wspace": 0.16})
     x = range(4)
     for m, lab in MODELS:
         ys = [smean(nota[(m, lv)]) for lv in LEVELS]
         ts = [smean(testes[(m, lv)]) for lv in LEVELS]
         print(f"F5 {lab:20s} nota geral", [round(v, 2) for v in ys], " casos de teste", [round(v, 1) for v in ts])
         for ax, vals in ((a1, ys), (a2, ts)):
-            ax.plot(x, vals, color=COLOR[m], lw=1.6, marker="o", ms=4.5,
-                    markeredgecolor="white", markeredgewidth=1.2, label=lab)
+            ax.plot(x, vals, color=COLOR[m], lw=1.5, marker="o", ms=4,
+                    markeredgecolor="white", markeredgewidth=1.0, label=lab)
     a1.set_ylim(1, 5); a1.set_yticks([1, 2, 3, 4, 5]); a1.set_title("Nota geral dos juízes (1 a 5)")
     a2.set_ylim(0, 50); a2.set_title("Casos de teste novos por execução")
     for ax in (a1, a2):
@@ -179,7 +179,8 @@ def fig_qualidade_modelo(data):
         ax.grid(axis="x", visible=False); despine(ax)
     a1.set_xlim(-0.3, 3.3)
     fig.legend(handles=[Line2D([], [], color=COLOR[m], lw=1.6, marker="o", ms=4, label=lab) for m, lab in MODELS],
-               loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.16))
+               loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.12), fontsize=7.5,
+               handlelength=1.3, handletextpad=0.4, columnspacing=1.0)
     save(fig, "fig-qualidade-modelo.pdf")
 
 
@@ -189,8 +190,8 @@ def fig_efeito_dimensoes(data):
     EFEITOS = {juizes.PT[dim]: {lv: ef[(dim, lv)][:2] for lv in ("agents", "skills", "full")}
                for dim in ["overall"] + juizes.DIMS}
     dims = list(EFEITOS)
-    fig, ax = plt.subplots(figsize=(6.3, 3.0))
-    offs = {"agents": -0.22, "skills": 0.0, "full": 0.22}
+    fig, ax = plt.subplots(figsize=(7.05, 2.3))
+    offs = {"agents": -0.26, "skills": 0.0, "full": 0.26}
     marks = {"agents": "o", "skills": "s", "full": "D"}
     for i, dim in enumerate(dims):
         for k, lv in enumerate(("agents", "skills", "full")):
@@ -198,17 +199,19 @@ def fig_efeito_dimensoes(data):
             y = i + offs[lv]
             filled = p < 0.05
             ax.plot([0, d], [y, y], color=GRID, lw=1.2, zorder=1)
-            ax.plot(d, y, marker=marks[lv], ms=6, color=CAT[k], markerfacecolor=CAT[k] if filled else "white",
-                    markeredgewidth=1.3, zorder=3)
+            ax.plot(d, y, marker=marks[lv], ms=4.6, color=CAT[k], markerfacecolor=CAT[k] if filled else "white",
+                    markeredgewidth=1.1, zorder=3)
     ax.axvline(0, color=INK3, lw=0.8)
     ax.set_yticks(range(len(dims))); ax.set_yticklabels(dims); ax.invert_yaxis()
     ax.set_xlabel("Δ médio contra o nível none (pontos na escala de 1 a 5; 70 pares por nível)")
     ax.grid(axis="y", visible=False); despine(ax)
-    handles = [Line2D([], [], marker=marks[lv], color=CAT[k], ms=6, lw=0, label=lv)
+    for i in range(1, len(dims)):
+        ax.axhline(i - 0.5, color=GRID, lw=0.5, zorder=0)
+    handles = [Line2D([], [], marker=marks[lv], color=CAT[k], ms=5, lw=0, label=lv)
                for k, lv in enumerate(("agents", "skills", "full"))]
-    handles += [Line2D([], [], marker="o", color=INK2, ms=6, lw=0, label="p < 0,05"),
-                Line2D([], [], marker="o", color=INK2, markerfacecolor="white", ms=6, lw=0, label="p ≥ 0,05")]
-    ax.legend(handles=handles, loc="lower right", ncol=2)
+    handles += [Line2D([], [], marker="o", color=INK2, ms=5, lw=0, label="p < 0,05"),
+                Line2D([], [], marker="o", color=INK2, markerfacecolor="white", ms=5, lw=0, label="p ≥ 0,05")]
+    ax.legend(handles=handles, loc="lower right", ncol=1, fontsize=7.5, labelspacing=0.25, handletextpad=0.3)
     for dim in dims:
         print(f"F6 {dim:13s}", {lv: (round(d, 2), round(p, 3)) for lv, (d, p) in EFEITOS[dim].items()})
     save(fig, "fig-efeito-dimensoes.pdf")
@@ -226,7 +229,7 @@ def fig_custo(rows):
             med[(m, lv, "agent_s")] = statistics.median(float(r["agent_s"]) for r in cell)
         print(f"F7 {LABEL[m]:20s}", [(lv, med[(m, lv, 'turns')], int(med[(m, lv, 'tokens_in')]),
                                      round(med[(m, lv, 'agent_s')] / 60, 1)) for lv in LEVELS])
-    fig, axes = plt.subplots(1, 2, figsize=(6.3, 2.9), sharey=True, gridspec_kw={"wspace": 0.08})
+    fig, axes = plt.subplots(1, 2, figsize=(6.7, 2.05), sharey=True, gridspec_kw={"wspace": 0.08})
     for ax, (metric, title) in zip(axes, (("turns", "Turnos"), ("tokens_in", "Tokens de entrada"))):
         for k, lv in enumerate(("agents", "skills", "full")):
             ys = [100 * (med[(m, lv, metric)] / med[(m, "none", metric)] - 1) for m in FULL]
@@ -234,10 +237,11 @@ def fig_custo(rows):
         ax.axvline(0, color=INK3, lw=0.8)
         ax.set_title(title)
         ax.set_xlabel("variação da mediana contra none (%)")
-        ax.set_yticks(range(len(FULL))); ax.set_yticklabels([LABEL[m] for m in FULL]); ax.invert_yaxis()
+        ax.set_yticks(range(len(FULL))); ax.set_yticklabels([LABEL[m] for m in FULL])
         ax.grid(axis="y", visible=False); despine(ax)
-    fig.legend(handles=[Patch(color=CAT[k], label=lv) for k, lv in enumerate(("agents", "skills", "full"))],
-               loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.1))
+    axes[0].invert_yaxis()   # eixo y compartilhado: inverter uma vez basta
+    axes[0].legend(handles=[Patch(color=CAT[k], label=lv) for k, lv in enumerate(("agents", "skills", "full"))],
+                   loc="lower right", fontsize=7.5, handlelength=1.1, labelspacing=0.25, borderaxespad=0.2)
     save(fig, "fig-custo-relativo.pdf")
 
 
@@ -245,7 +249,7 @@ def fig_custo(rows):
 def fig_concordancia(data):
     pairs = [("opus", "muse"), ("opus", "deepseek"), ("muse", "deepseek")]
     names = {"opus": "Opus 5.5", "muse": "Muse Spark 1.3", "deepseek": "DeepSeek v4.1 flash"}
-    fig, axes = plt.subplots(1, 3, figsize=(6.3, 2.5), gridspec_kw={"wspace": 0.3})
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, 2.05), gridspec_kw={"wspace": 0.42})
     for ax, (a, b) in zip(axes, pairs):
         xs, ys = [], []
         for d in data.values():
@@ -257,13 +261,13 @@ def fig_concordancia(data):
         print(f"F8 {a}×{b}: n={len(xs)} κ={k:.2f}")
         ax.plot([0.5, 5.5], [0.5, 5.5], color=GRID, lw=1)
         for (x, y), c in cnt.items():
-            ax.scatter(x, y, s=12 + 9 * c, color=CAT[0], alpha=0.85, edgecolors="white", linewidths=0.8, zorder=3)
+            ax.scatter(x, y, s=8 + 5.5 * c, color=CAT[0], alpha=0.85, edgecolors="white", linewidths=0.8, zorder=3)
             if c >= 10:
-                ax.text(x, y, str(c), ha="center", va="center", fontsize=6.5, color="white", zorder=4)
+                ax.text(x, y, str(c), ha="center", va="center", fontsize=6, color="white", zorder=4)
         ax.set_xlim(0.5, 5.5); ax.set_ylim(0.5, 5.5)
         ax.set_xticks(range(1, 6)); ax.set_yticks(range(1, 6))
         ax.set_xlabel(names[a]); ax.set_ylabel(names[b])
-        ax.set_title(f"κ ponderado = {k:.2f}  (n = {len(xs)})")
+        ax.set_title(f"κ ponderado = {k:.2f}  (n = {len(xs)})", fontsize=8.5, pad=3)
         ax.set_aspect("equal"); despine(ax)
     save(fig, "fig-concordancia-juizes.pdf")
 
@@ -272,30 +276,38 @@ def fig_concordancia(data):
 def fig_linhas(runs):
     L = linhas.lines_by_run(list(runs.values()))
     cm = linhas.cell_means(L, [m for m, _ in MODELS], LEVELS)
-    fig, axes = plt.subplots(2, 3, figsize=(6.3, 3.9), sharex=True, gridspec_kw={"wspace": 0.12, "hspace": 0.45})
-    for ax, (m, lab) in zip(axes.flat, MODELS):
-        ax.set_title(lab, pad=4)
+    fig, ax = plt.subplots(figsize=(7.3, 2.15))
+    w, gap = 0.19, 0.025
+    minor, minor_lab = [], []
+    for g, (m, lab) in enumerate(MODELS):
         for i, lv in enumerate(LEVELS):
+            x = g + (i - 1.5) * (w + gap)
+            minor.append(x); minor_lab.append(lv[0])
             a = cm.get((m, lv))
             if not a:
                 continue
-            left = 0
+            bottom = 0
             for k, cat in enumerate(linhas.CATS):
-                ax.barh(i, a[cat], left=left, height=0.62, color=CAT[k], edgecolor="white", linewidth=0.8)
-                left += a[cat]
+                ax.bar(x, a[cat], bottom=bottom, width=w, color=CAT[k], edgecolor="white", linewidth=0.5)
+                bottom += a[cat]
             if a["test_share"] is not None:
-                ax.text(left + 18, i, f"{100 * a['test_share']:.0f} %", va="center", ha="left", fontsize=7, color=INK2)
+                ax.text(x, bottom + 12, f"{100 * a['test_share']:.0f}", va="bottom", ha="center",
+                        fontsize=6.5, color=INK2)
             print(f"F9 {lab:20s} {lv:6s} prod {a['prod']:.0f} test {a['test']:.0f} outros {a['other']:.0f} "
                   f"%teste {100 * a['test_share']:.0f} n={a['n']}")
-        ax.set_yticks(range(4)); ax.set_yticklabels(LEVELS); ax.invert_yaxis()
-        ax.set_xlim(0, 1500); ax.set_xticks([0, 500, 1000, 1500])
-        ax.grid(axis="y", visible=False); despine(ax)
-    axes[1, 1].set_xlabel("linhas inseridas por execução (média)")
-    for ax in axes[:, 1:].flat:
-        ax.tick_params(labelleft=False)
+    ax.set_xticks(range(len(MODELS))); ax.set_xticklabels([lab for _, lab in MODELS])
+    ax.tick_params(axis="x", which="major", length=0, pad=11)
+    ax.set_xticks(minor, minor=True); ax.set_xticklabels(minor_lab, minor=True, fontsize=6.5, color=INK2)
+    ax.tick_params(axis="x", which="minor", length=0, pad=1.5)
+    ax.set_xlim(-0.55, len(MODELS) - 0.45)
+    ax.set_ylim(0, 1500); ax.set_yticks([0, 500, 1000, 1500])
+    ax.set_ylabel("linhas inseridas (média)")
+    ax.grid(axis="x", visible=False); despine(ax)
     fig.legend(handles=[Patch(color=CAT[k], label=linhas.PT[c]) for k, c in enumerate(linhas.CATS)]
-               + [Line2D([], [], lw=0, label="rótulo: parcela de testes no código")],
-               loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.07))
+               + [Line2D([], [], lw=0, label="n, a, s, f: none, agents, skills, full"),
+                  Line2D([], [], lw=0, label="número: % de testes no código")],
+               loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.14), fontsize=7.5,
+               handlelength=1.0, handletextpad=0.4, columnspacing=0.9)
     save(fig, "fig-linhas-categoria.pdf")
 
 
